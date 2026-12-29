@@ -1,0 +1,93 @@
+/* Garden portfolio template. Copyright (c) 2026 Daniel Obeng, danielobeng.dev. MIT licence. */
+/* Colours for the words and panels. The garden's own colours are MOODS in scene.js. */
+@font-face { font-family: 'Mona Sans'; src: url(fonts/mona-sans.woff2) format('woff2'); font-weight: 200 900; font-stretch: 75% 125%; font-display: swap; }
+@font-face { font-family: 'Mona Sans'; src: url(fonts/mona-sans-ext.woff2) format('woff2'); font-weight: 200 900; font-stretch: 75% 125%; font-display: swap; unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+:root { --ground: #E9E1EC; --ink: #1B2358; --sheet: #FFFFFF; --soft: #EEF0F9; --quiet: #565E8A; --act: #D43A20; --on: #FFFFFF; color-scheme: light; }
+[data-colours=moss] { --ground: #E2DDBE; --ink: #153B30; --soft: #EAF2EC; --quiet: #4C6A60; --act: #1B6B53; }
+[data-colours=rose] { --ground: #EFCFD2; --ink: #55103A; --soft: #F9EDF2; --quiet: #7D4D68; --act: #9A1D5C; }
+[data-light=night] { --ground: #1B2456; --ink: #EEF1FF; --sheet: #121A44; --soft: #26305F; --quiet: #AEB8E2; --act: #FFB45E; --on: #1B1503; color-scheme: dark; }
+[data-light=night][data-colours=moss] { --ground: #10302E; --ink: #EAF6EF; --sheet: #0B2624; --soft: #1C3F3B; --quiet: #A2C4B7; }
+[data-light=night][data-colours=rose] { --ground: #351A45; --ink: #FCEBF5; --sheet: #250F34; --soft: #44254F; --quiet: #D5AFCB; }
+
+* { box-sizing: border-box; margin: 0; }
+[hidden] { display: none !important; }
+html { background: var(--ground); }
+body { min-height: 100svh; color: var(--ink); font: 400 17px/1.55 'Mona Sans', system-ui, sans-serif; overscroll-behavior: none; }
+html:not(.plain) body { position: fixed; inset: 0; overflow: hidden; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+a { color: inherit; text-underline-offset: 3px; }
+:focus-visible { outline: 3px solid var(--act); outline-offset: 3px; border-radius: 6px; }
+h2:focus { outline: none; }
+.unseen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.help { position: fixed; z-index: 99; inset: auto 20px 24px; max-width: 34rem; margin: auto; padding: 18px 22px; background: #FFF3CF; color: #3A2A00; border-radius: 12px; }
+
+#garden { position: fixed; inset: 0; width: 100%; height: 100%; touch-action: none; cursor: crosshair; opacity: 0; transition: opacity .7s; }
+.ready #garden { opacity: 1; }
+.plain #garden { display: none; }
+
+#top { position: fixed; z-index: 5; inset: 0 0 auto; display: flex; align-items: center; gap: 4px; padding: max(14px, env(safe-area-inset-top)) clamp(14px, 2.600vw, 38px) 0; pointer-events: none; }
+#top button { pointer-events: auto; min-height: 44px; min-width: 44px; padding: 0 14px; font-weight: 650; border-radius: 12px; background: var(--sheet); }
+#home { margin: 0 auto 0 0; opacity: 0; transition: opacity .3s; visibility: hidden; }
+.visiting #home, .plain #home { opacity: 1; visibility: visible; }
+#menu-button[aria-expanded=true] { background: var(--ink); color: var(--sheet); }
+.drawn { display: inline-grid; place-items: center; vertical-align: middle; }
+.drawn svg { width: 1.350em; height: 1.350em; fill: none; stroke: currentColor; stroke-width: 1.800; stroke-linecap: round; stroke-linejoin: round; }
+
+/* First view. The heading shows while the garden loads; after that, the letters in the sand say it. */
+#hello { position: fixed; z-index: 2; left: clamp(20px, 3.200vw, 52px); right: 20px; bottom: clamp(24px, 5vh, 52px); pointer-events: none; transition: opacity .3s; }
+#hello > * { pointer-events: auto; }
+#hello h1 { pointer-events: none; font-size: clamp(44px, 10vw, 150px); line-height: .92; font-weight: 850; font-stretch: 125%; letter-spacing: -.03em; text-transform: uppercase; margin-bottom: 24px; transition: opacity .5s; }
+#hello h1 span { display: block; }
+.ready:not(.plain) #hello h1 { opacity: 0; position: absolute; }
+#intro { max-width: 25ch; font-size: clamp(20px, 1.750vw, 27px); line-height: 1.25; font-weight: 600; text-wrap: balance; }
+#start { margin-top: 18px; }
+#hint { position: absolute; right: clamp(0px, 1.200vw, 32px); bottom: 10px; font-size: 15px; font-weight: 550; transition: opacity .5s; }
+.raked #hint, :not(.settled) > body #hint { opacity: 0; }
+.visiting #hello { opacity: 0; visibility: hidden; }
+
+#labels { position: fixed; z-index: 1; inset: 0; overflow: hidden; pointer-events: none; }
+#labels a { position: absolute; left: 0; top: 0; pointer-events: auto; padding: 7px 13px; border-radius: 10px; font-size: 15px; line-height: 1.2; font-weight: 650; text-decoration: none; white-space: nowrap; background: var(--sheet); opacity: 0; transition: opacity .5s, background .15s, color .15s; }
+.settled:not(.visiting) #labels a { opacity: 1; }
+#labels a.off, .visiting #labels, .plain #labels { visibility: hidden; }
+@media (hover: hover) { #labels a:hover { background: var(--ink); color: var(--sheet); } #top button:not([aria-expanded=true]):hover { background: var(--soft); } }
+
+/* The card beside each sculpture */
+#card { position: fixed; z-index: 3; left: clamp(16px, 4vw, 72px); top: 50%; translate: 0 -50%; transform: translateY(-50%); translate: none; width: min(440px, 42vw); max-height: calc(100svh - 130px); display: flex; flex-direction: column; background: var(--sheet); border-radius: 18px; overflow: hidden; }
+#inside { overflow: auto; overscroll-behavior: contain; min-height: 0; }
+#card footer { display: flex; align-items: center; justify-content: space-between; padding: 6px 10px; border-top: 1px solid var(--soft); }
+#card footer button { width: 52px; height: 44px; border-radius: 10px; font-size: 18px; } #count { font-size: 15px; color: var(--quiet); font-variant-numeric: tabular-nums; }
+.page .top { display: block; width: 100%; height: auto; }
+.words { padding: 30px 32px 30px; } .words > * + * { margin-top: 14px; }
+.words h2 { font-size: clamp(29px, 2.500vw, 38px); line-height: 1.02; font-weight: 820; font-stretch: 118%; letter-spacing: -.025em; text-wrap: balance; margin-bottom: 18px; }
+.words p { max-width: 62ch; text-wrap: pretty; }
+.words dl { margin-top: 24px; display: grid; gap: 6px; font-size: 16px; } .words dl div { display: grid; grid-template-columns: 6.500em 1fr; gap: 12px; } .words dt { color: var(--quiet); } .words dd { font-weight: 600; margin: 0; }
+.button { display: inline-block; padding: 12px 20px; border-radius: 12px; background: var(--soft); font-weight: 650; font-size: 16px; line-height: 1.25; text-decoration: none; }
+.button.main { background: var(--act); color: var(--on); }
+.links { display: flex; flex-wrap: wrap; gap: 8px; } .mail { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; } .address { font-size: 21px; font-weight: 700; overflow-wrap: anywhere; }
+.set { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 0 20px 24px; } .picture { text-align: left; border-radius: 10px; } figure { margin: 0; } .picture img { display: block; width: 100%; height: auto; border-radius: 10px; } figcaption { padding: 7px 2px 2px; font-size: 14px; line-height: 1.3; color: var(--quiet); } .picture.big { grid-column: 1 / -1; order: -1; }
+@media (hover: hover) { .button:hover { box-shadow: inset 0 0 0 2px var(--ink); } #card footer button:hover, #menu button:hover, #app header button:hover { background: var(--soft); } }
+#start:active, .button:active { scale: .97; }
+
+#menu { position: fixed; z-index: 6; right: clamp(14px, 2.600vw, 38px); top: calc(max(14px, env(safe-area-inset-top)) + 52px); width: 280px; max-height: calc(100svh - 90px); overflow: auto; padding: 10px; background: var(--sheet); border-radius: 18px; }
+#menu .all button, #menu .ways button { display: block; width: 100%; padding: 10px 12px; border-radius: 10px; text-align: left; font-weight: 650; line-height: 1.3; } #menu .ways button { font-weight: 500; }
+#menu .colours, #menu .ways { margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--soft); } #menu .colours { display: flex; gap: 4px; }
+#menu .colours button { flex: 1; display: grid; justify-items: center; gap: 6px; padding: 10px 0; border-radius: 10px; font-size: 14px; } #menu .colours [aria-pressed=true] { background: var(--soft); font-weight: 700; }
+#menu i { width: 38px; height: 24px; border-radius: 50%; background: linear-gradient(#6F9BDC 0 45%, #E2472B 45% 60%, #E9E1EC 60%); } #menu .moss { background: linear-gradient(#6DB6A6 0 45%, #F0A52C 45% 60%, #E2DDBE 60%); } #menu .rose { background: linear-gradient(#A986CC 0 45%, #7A1547 45% 60%, #EFCFD2 60%); }
+#menu .credit { padding: 10px 12px 6px; font-size: 14px; color: var(--quiet); }
+
+#app { margin: auto; width: min(760px, 94vw); height: min(820px, 92svh); max-width: none; max-height: none; padding: 0; border: 0; border-radius: 18px; overflow: hidden; background: var(--sheet); color: var(--ink); } #app[open] { display: flex; flex-direction: column; } #app::backdrop { background: color-mix(in srgb, var(--ground) 45%, #0008); }
+#app header { display: flex; align-items: center; justify-content: space-between; padding: 6px 8px 6px 20px; } #app h2 { font-size: 17px; } #app header button { width: 46px; height: 44px; border-radius: 10px; font-size: 18px; } #app div { flex: 1; min-height: 0; } iframe { display: block; width: 100%; height: 100%; border: 0; }
+
+/* The page version */
+.plain #hello { position: static; padding: 110px clamp(20px, 6vw, 96px) 60px; } .plain #start, .plain #hint { display: none; } .plain #hello h1 { overflow-wrap: anywhere; }
+.plain #top { background: var(--ground); padding-bottom: 8px; }
+#list { display: grid; gap: 20px; padding: 0 clamp(12px, 4vw, 72px) 80px; } #list section { background: var(--sheet); border-radius: 18px; overflow: hidden; scroll-margin-top: 80px; } #list section::before { content: ''; display: block; height: 10px; background: var(--own); }
+@media (min-width: 900px) { #list .page:has(.top) { display: grid; grid-template-columns: 1.2fr 1fr; align-items: center; } #list .set { grid-template-columns: repeat(4, 1fr); } #list .picture.big { grid-column: span 2; } }
+
+@media (max-width: 760px), (max-aspect-ratio: 85/100) {
+  #card { left: 10px; right: 10px; top: auto; bottom: max(10px, env(safe-area-inset-bottom)); transform: none; width: auto; max-width: 620px; margin: 0 auto; max-height: 52svh; }
+  .words { padding: 24px 22px; } .words h2 { font-size: 28px; }
+  #labels a:not(:focus-visible) { opacity: 0 !important; pointer-events: none; }
+  #hello { bottom: max(26px, env(safe-area-inset-bottom)); } #hint { position: static; margin-top: 14px; } #labels a { font-size: 14px; padding: 6px 10px; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
