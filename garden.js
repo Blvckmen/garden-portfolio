@@ -50,6 +50,13 @@
     if (plain || $('app').open || e.altKey || e.ctrlKey || e.metaKey || e.target.closest('input, textarea, select')) return;
     if (e.key === 'Escape') { if (!$('menu').hidden) { menu(false); $('menu-button').focus(); } else if (here >= 0) go(-1); } else if (e.key === 'ArrowRight') go(here + 1); else if (e.key === 'ArrowLeft') go(here - 1);
   });
+  /* On a phone, a swipe goes on or back: sideways, or up and down, starting anywhere, however short. taken() says when a swipe on the picture already means something else */
+  function swipes(move, taken = () => false) {
+    let s = null; const scrolls = b => { for (; b && b !== document.body; b = b.parentElement) if (b.scrollHeight > b.clientHeight + 2 && /auto|scroll/.test(getComputedStyle(b).overflowY)) return true; return false; };
+    addEventListener('touchstart', e => { const t = e.touches[0]; s = e.touches.length > 1 || root.classList.contains('plain') || document.querySelector('dialog[open]') || e.target.closest('input, textarea, select, #top, #menu') ? null : { x: t.clientX, y: t.clientY, t: e.timeStamp, picture: e.target.matches('canvas'), long: scrolls(e.target) }; }, { passive: true }); addEventListener('touchcancel', () => { s = null; });
+    addEventListener('touchend', e => { const h = s; s = null; if (!h) return; const x = e.changedTouches[0].clientX - h.x, y = e.changedTouches[0].clientY - h.y, side = Math.abs(x) > Math.abs(y), far = side ? x : y; if (Math.abs(far) < 32 || (!side && h.long) || (h.picture && taken({ side, quick: e.timeStamp - h.t < 320 }))) return; move(-Math.sign(far)); });
+  }
+  swipes(d => { if (here >= 0 || d > 0) go(here + d); }, w => !w.quick);   // a slow drag rakes the sand
   let rolled = 0, rolledAt = 0, rest = 0;
   addEventListener('wheel', e => {   // one roll of the wheel, one step along the path
     if (plain || $('app').open || e.ctrlKey || e.target.closest('#menu')) return; const box = e.target.closest('#inside'), t = performance.now();
@@ -57,8 +64,6 @@
     if (t - rolledAt > 220) rolled = 0; rolledAt = t; if (t < rest) return; rolled += Math.abs(e.deltaY) > Math.abs(e.deltaX) ? e.deltaY : e.deltaX;
     if (Math.abs(rolled) > 40) { const to = here + Math.sign(rolled); rolled = 0; rest = t + 950; if (to >= -1 && to < items.length) go(to); }
   }, { passive: true });
-  let swipe = null; $('card').addEventListener('touchstart', e => { swipe = [e.touches[0].clientX, e.touches[0].clientY]; }, { passive: true });
-  $('card').addEventListener('touchend', e => { if (!swipe) return; const x = e.changedTouches[0].clientX - swipe[0], y = e.changedTouches[0].clientY - swipe[1]; swipe = null; if (Math.abs(x) > 60 && Math.abs(x) > Math.abs(y) * 1.8) go(here - Math.sign(x)); });
 
   // ---- Things people can try ---------------------------------------------------------------------
   const app = $('app');

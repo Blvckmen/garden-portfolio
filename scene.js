@@ -193,7 +193,7 @@ window.makeGarden = ({ canvas, name, items, still, onPick, onRake, onSlow, quali
   canvas.addEventListener('pointermove', e => {
     aim(e); if (e.pointerType === 'mouse') { nod.tx = mouse.x; nod.ty = mouse.y; }
     if (!hold.on) { if (e.pointerType === 'mouse') { over = under(); canvas.style.cursor = over >= 0 ? 'pointer' : 'crosshair'; } return; }
-    if (!hold.moved && Math.hypot(e.clientX - hold.x, e.clientY - hold.y) < 7) return;
+    if (!hold.moved && Math.hypot(e.clientX - hold.x, e.clientY - hold.y) < (e.pointerType === 'touch' ? 12 : 7)) return;
     const p = onSand(); if (!p) { hold.last = null; return; } if (!hold.moved) { hold.moved = true; onRake?.(); canvas.style.cursor = 'grabbing'; }
     if (!hold.last) { hold.last = p; return; }
     const d = p.clone().sub(hold.last), far = d.length(); if (far < .1) return;

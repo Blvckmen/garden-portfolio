@@ -12,6 +12,7 @@ A free portfolio website for designers, developers and anyone who makes things. 
 - **Sand that behaves like sand.** The lines curve round everything you add. Visitors can drag a rake through them, and the marks slowly fade.
 - **Three colour sets**, each with a night, fireflies and lanterns.
 - **Your work can run inside it.** Put a web app or prototype in the garden and people can try it there.
+- **Made for thumbs.** Swipe quickly to walk to the next piece, drag slowly to rake the sand, and swipe up at the start to go in.
 - **Everyone can use it.** It works on phones and with a keyboard, and respects reduced motion. People without 3D get the same portfolio as a well-made ordinary page.
 - **No build step, no tracking**, and nothing loaded from other sites.
 
