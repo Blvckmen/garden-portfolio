@@ -1,5 +1,7 @@
 # Garden: a 3D portfolio you walk through
 
+**[Try it live](https://blvckmen.github.io/garden-portfolio/)**, on a phone or a computer.
+
 A free portfolio website for designers, developers and anyone who makes things. Your name stands in giant letters in a raked sand garden. Each project is a moving sculpture. Visitors walk from one to the next, and can rake the sand themselves.
 
 ![A sand garden at dawn. The name Tomi Lindqvist stands in large blue letters, with seven sculptures around it and a red tree behind](images/preview.jpg)

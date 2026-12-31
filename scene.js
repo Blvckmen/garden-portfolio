@@ -248,7 +248,7 @@ window.makeGarden = ({ canvas, name, items, still, onPick, onRake, onSlow, quali
   const draw = () => composer ? composer.render() : renderer.render(scene, camera);
   function loop(time) {
     frameId = requestAnimationFrame(loop); const real = (time - before) / 1000; before = time; const dt = Math.min(real, .05); step(dt); draw();
-    if (quality === undefined && real < .5) { frames++; spent += real; if (spent > 2.5) { const fps = frames / spent; frames = spent = 0; slow = fps < 40 ? slow + 1 : 0; if (slow >= 2) { slow = 0; if (level) { level--; size(); } else if (fps < 12) onSlow?.('slow'); } } }
+    if (quality === undefined && real < .5) { frames++; spent += real; if (spent > 1.5) { const fps = frames / spent; frames = spent = 0; slow = fps < 40 ? slow + 1 : 0; if (slow >= 2) { slow = 0; if (level) { level--; size(); } else if (fps < 12) onSlow?.('slow'); } } }
   }
   const once = () => { if (frameId || paused || !started) return; requestAnimationFrame(() => { if (!frameId) { place(); things.forEach((s, i) => s.move(1.4 + i * 1.7, 0)); draw(); } }); };
   let started = false; const stopLoop = () => { cancelAnimationFrame(frameId); frameId = 0; };
