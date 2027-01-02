@@ -91,3 +91,5 @@ h2:focus { outline: none; }
   #hello { bottom: max(26px, env(safe-area-inset-bottom)); } #hint { position: static; margin-top: 14px; } #labels a { font-size: 14px; padding: 6px 10px; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+/* A long name gets shorter in the top bar, and never pushes the buttons off the screen */
+#top button { flex: none; white-space: nowrap; } #top #home { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
